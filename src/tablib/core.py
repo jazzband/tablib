@@ -699,15 +699,10 @@ class Dataset:
         _dset = Dataset()
         # The first element of the headers stays in the headers,
         # it is our "hinge" on which we rotate the data
-        new_headers = [self.headers[0]] + self[self.headers[0]]
+        new_headers = [self.headers[0]] + self.get_col(0)
 
         _dset.headers = new_headers
-        for index, column in enumerate(self.headers):
-
-            if column == self.headers[0]:
-                # It's in the headers, so skip it
-                continue
-
+        for index, column in enumerate(self.headers[1:], start=1):
             # Adding the column name as now they're a regular column
             # Use `get_col(index)` in case there are repeated values
             row_data = [column] + self.get_col(index)
