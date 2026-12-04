@@ -9,12 +9,14 @@
 """
 
 __lazy_modules__ = {
+    "collections.abc",
     "copy",
     "operator",
     "tablib.exceptions",
     "tablib.utils",
 }
 
+from collections.abc import Iterator
 from copy import copy
 from operator import itemgetter
 
@@ -650,6 +652,8 @@ class Dataset:
         that do not contain the given :ref:`tags <tags>`.
         """
         _dset = copy(self)
+        if _dset._data and isinstance(tag, Iterator):
+            tag = tuple(tag)
         _dset._data = [row for row in _dset._data if row.has_tag(tag)]
 
         return _dset

@@ -756,6 +756,15 @@ class TablibTestCase(BaseTestCase):
         # Act / Assert
         self.assertTrue(john.has_tag(["tag2", "tag1"]))
 
+    def test_filter_with_tag_iterator(self):
+        data.append(self.john, tags=['first'])
+        data.append(self.george, tags=['second'])
+        data.append(self.tom, tags=['third'])
+
+        matches = data.filter(iter(['first', 'third']))
+
+        self.assertEqual(list(matches), [self.john, self.tom])
+
 
 class HTMLTests(BaseTestCase):
     founders_html = (
