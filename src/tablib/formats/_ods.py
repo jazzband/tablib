@@ -115,9 +115,15 @@ class ODSFormat:
         def is_real_cell(cell):
             return cell.hasChildNodes() or not cell.getAttribute('numbercolumnsrepeated')
 
-        rows = (row for row in sheet.childNodes if row.tagName == "table:table-row")
+        def iter_rows(parent):
+            for child in parent.childNodes:
+                if child.tagName == "table:table-row":
+                    yield child
+                elif child.tagName in ("table:table-header-rows", "table:table-row-group",
+                                       "table:table-rows"):
+                    yield from iter_rows(child)
 
-        for i, row in enumerate(rows):
+        for i, row in enumerate(iter_rows(sheet)):
             if i < skip_lines:
                 continue
             row_vals = [cls.read_cell(cell) for cell in row.childNodes if is_real_cell(cell)]

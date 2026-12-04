@@ -14,7 +14,7 @@ from pathlib import Path
 from uuid import uuid4
 
 import xlrd
-from odf import opendocument, table
+from odf import opendocument, table, text
 from openpyxl.reader.excel import load_workbook
 
 import tablib
@@ -1325,6 +1325,36 @@ class ODSTests(BaseTestCase):
             dbook = tablib.Databook().load(fh, 'ods')
         self.assertEqual(len(dbook.sheets()), 2)
         self.assertEqual(["This", "is", "a", "second", "sheet"], dbook.sheets()[1].headers)
+
+    def test_ods_import_row_containers(self):
+        doc = opendocument.OpenDocumentSpreadsheet()
+        sheet = table.Table(name="Sales")
+        sheet.addElement(table.TableColumn())
+        doc.spreadsheet.addElement(sheet)
+
+        def add_row(parent, value):
+            row = table.TableRow()
+            cell = table.TableCell(valuetype="string")
+            cell.addElement(text.P(text=value))
+            row.addElement(cell)
+            parent.addElement(row)
+
+        add_row(sheet, "Report")
+        headings = table.TableHeaderRows()
+        sheet.addElement(headings)
+        add_row(headings, "Region")
+        group = table.TableRowGroup()
+        sheet.addElement(group)
+        rows = table.TableRows()
+        group.addElement(rows)
+        add_row(rows, "North")
+        add_row(sheet, "South")
+
+        stream = BytesIO()
+        doc.save(stream)
+        data = tablib.Dataset().load(stream.getvalue(), "ods", skip_lines=1)
+        self.assertEqual(data.headers, ["Region"])
+        self.assertEqual(list(data), [("North",), ("South",)])
 
     def test_ods_import_set_skip_lines(self):
         data.append(('garbage', 'line', ''))
