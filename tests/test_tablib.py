@@ -483,6 +483,19 @@ class TablibTestCase(BaseTestCase):
         data.append(('John', 'Tyler', 71))
         self.assertEqual(data.transpose().transpose().dict, data.dict)
 
+    def test_transpose_preserves_columns_that_repeat_the_first_header(self):
+        data = tablib.Dataset(
+            ('name', 'Alice', 30),
+            ('city', 'Bob', 40),
+            headers=['name', 'label', 'age'],
+        )
+
+        transposed = data.transpose()
+        self.assertEqual(transposed.headers, ['name', 'name', 'city'])
+        restored = transposed.transpose()
+        self.assertEqual(restored.headers, data.headers)
+        self.assertEqual(restored[:], data[:])
+
     def test_row_stacking(self):
         """Row stacking."""
 
