@@ -44,27 +44,16 @@ which is equivalent to:
 Download the Source
 -------------------
 
-You can also install Tablib from source.
-The latest release (|version|) is available from GitHub.
-
-* tarball_
-* zipball_
-
-.. _
-
-Once you have a copy of the source,
-you can embed it in your Python package,
-or install it into your site-packages easily.
+To install Tablib from the current source checkout, clone the repository with
+Git and install it with pip:
 
 .. code-block:: console
 
-    $ python setup.py install
+    $ git clone https://github.com/jazzband/tablib.git
+    $ cd tablib
+    $ python -m pip install .
 
-
-To download the full source history from Git, see :ref:`Source Control <scm>`.
-
-.. _tarball: https://github.com/jazzband/tablib/tarball/master
-.. _zipball: https://github.com/jazzband/tablib/zipball/master
+For information about contributing, see :ref:`Source Control <scm>`.
 
 
 .. _updates:
