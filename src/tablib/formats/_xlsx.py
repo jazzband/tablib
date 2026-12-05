@@ -207,8 +207,15 @@ class XLSXFormat:
                     if (sanitize_illegal_chars is None
                             or sanitize_illegal_chars is False):
                         raise
+                    # openpyxl decodes bytes with the cell's encoding before
+                    # checking them, so decode the same way. A callable keeps
+                    # the replacement literal (no regex template expansion).
+                    text = (
+                        col.decode(cell.encoding)
+                        if isinstance(col, bytes) else str(col)
+                    )
                     cell.value = ILLEGAL_CHARACTERS_RE.sub(
-                        sanitize_illegal_chars, str(col)
+                        lambda _: sanitize_illegal_chars, text
                     )
                 except ValueError:
                     cell.value = str(col)
