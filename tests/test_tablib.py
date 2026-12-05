@@ -540,6 +540,15 @@ class TablibTestCase(BaseTestCase):
         self.assertEqual(column_stacked[0], ("x", "y", "1", "2", "3"))
         self.assertEqual(column_stacked[1], ("p", "q", "4", "5", "6"))
 
+    def test_column_stacking_one_side_headerless(self):
+        """stack_cols() raises HeadersNeeded if only one Dataset has headers."""
+        headerless = tablib.Dataset(*self.founders)
+
+        with self.assertRaises(tablib.core.HeadersNeeded):
+            self.founders.stack_cols(headerless)
+        with self.assertRaises(tablib.core.HeadersNeeded):
+            headerless.stack_cols(self.founders)
+
     def test_sorting(self):
         """Sort columns."""
 
@@ -710,6 +719,22 @@ class TablibTestCase(BaseTestCase):
         self.assertEqual(output[0], before_pickle[0])
         self.assertEqual(output[1], before_pickle[1])
         self.assertEqual(output[2], before_pickle[2])
+
+    def test_lpop(self):
+        """lpop() removes and returns the first row."""
+        popped = self.founders.lpop()
+
+        self.assertEqual(popped, self.john)
+        self.assertEqual(self.founders.height, 2)
+        self.assertEqual(self.founders[0], self.george)
+
+    def test_lpush_col(self):
+        """lpush_col() adds a column to the top (index 0) of the Dataset."""
+        self.founders.lpush_col([1, 2, 3], header='id')
+
+        self.assertEqual(self.founders.headers, ['id', *self.headers])
+        self.assertEqual(self.founders[0], (1, *self.john))
+        self.assertEqual(self.founders[2], (3, *self.tom))
 
     def test_row_lpush(self):
         """Row lpush."""
