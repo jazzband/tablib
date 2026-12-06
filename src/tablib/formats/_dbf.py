@@ -28,11 +28,14 @@ class DBFFormat:
         new_dbf = dbfnew.dbf_new()
         temp_file, temp_uri = tempfile.mkstemp()
 
-        # create the appropriate fields based on the contents of the first row
-        first_row = dataset[0]
-        for fieldname, field_value in zip(dataset.headers, first_row):
-            if type(field_value) in [int, float]:
+        # create the appropriate fields: numeric only when every value that is
+        # set in the column is a number, text otherwise
+        numeric_fields = set()
+        for index, fieldname in enumerate(dataset.headers):
+            values = [row[index] for row in dataset if row[index] is not None]
+            if values and all(type(value) in [int, float] for value in values):
                 new_dbf.add_field(fieldname, 'N', 10, 8)
+                numeric_fields.add(fieldname)
             else:
                 new_dbf.add_field(fieldname, 'C', 80)
 
@@ -42,6 +45,10 @@ class DBFFormat:
         for row in dataset:
             record = dbfrecord.DbfRecord(dbf_file)
             for fieldname, field_value in zip(dataset.headers, row):
+                if field_value is None:
+                    if fieldname in numeric_fields:
+                        continue  # keep the field's default, 0
+                    field_value = ''
                 record[fieldname] = field_value
             record.store()
 
