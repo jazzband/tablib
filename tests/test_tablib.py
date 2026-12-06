@@ -2017,6 +2017,38 @@ class DBFTests(BaseTestCase):
         self.assertEqual(('dbf',), fmt.extensions)
 
 
+    def test_dbf_export_none_in_later_numeric_row(self):
+        """A missing number must not abort the export."""
+        ds = tablib.Dataset([1, 'a'], [None, 'b'], headers=['num', 'txt'])
+
+        exported = tablib.Dataset().load(ds.export('dbf'), format='dbf')
+
+        self.assertEqual(exported[0][1], 'a')
+        self.assertEqual(exported[1][1], 'b')
+        self.assertEqual(exported[0][0], 1)
+
+    def test_dbf_export_none_in_text_column_is_empty(self):
+        ds = tablib.Dataset(['a', 1], [None, 2], headers=['txt', 'num'])
+
+        exported = tablib.Dataset().load(ds.export('dbf'), format='dbf')
+
+        self.assertEqual(exported['TXT'], ['a', ''])
+
+    def test_dbf_export_none_in_first_row_keeps_numeric_column(self):
+        ds = tablib.Dataset([None, 'a'], [2, 'b'], headers=['num', 'txt'])
+
+        exported = tablib.Dataset().load(ds.export('dbf'), format='dbf')
+
+        self.assertEqual(exported['NUM'], [0, 2])
+
+    def test_dbf_export_mixed_column_is_stored_as_text(self):
+        ds = tablib.Dataset([2], ['a'], headers=['mixed'])
+
+        exported = tablib.Dataset().load(ds.export('dbf'), format='dbf')
+
+        self.assertEqual(exported['MIXED'], ['2', 'a'])
+
+
 class JiraTests(BaseTestCase):
     def test_jira_export(self):
         expected = """||first_name||last_name||gpa||
