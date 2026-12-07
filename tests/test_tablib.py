@@ -610,6 +610,23 @@ class TablibTestCase(BaseTestCase):
         self.assertEqual(subset._data[0].list, ['John', 90])
         self.assertEqual(subset._data[1].list, ['Thomas', 50])
 
+    def test_subset_rows_without_headers(self):
+        data = tablib.Dataset((1, 2), (3, 4), (5, 6))
+        subset = data.subset(rows=[2, 0, 9])
+        self.assertIsNone(subset.headers)
+        self.assertEqual(subset[:], [(1, 2), (5, 6)])
+
+    def test_subset_rows_with_repeated_headers(self):
+        data = tablib.Dataset((1, 2), (3, 4), headers=['x', 'x'])
+        subset = data.subset(rows=[1])
+        self.assertEqual(subset.headers, ['x', 'x'])
+        self.assertEqual(subset[:], [(3, 4)])
+        self.assertEqual(data.subset(rows=[1], cols=['x'])[:], [(3,)])
+
+        del subset['x']
+        self.assertEqual(data.headers, ['x', 'x'])
+        self.assertEqual(data[1], (3, 4))
+
     def test_formatters(self):
         """Confirm formatters are being triggered."""
 

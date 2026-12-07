@@ -831,11 +831,15 @@ class Dataset:
         if rows is None:
             rows = list(range(self.height))
 
-        if cols is None:
-            cols = list(self.headers)
-
-        # filter out impossible rows and columns
         rows = [row for row in rows if row in range(self.height)]
+        if cols is None:
+            # Keep every cell, even when headers are missing or repeated.
+            subset = Dataset(headers=self.headers)
+            for row_no, row in enumerate(self._data):
+                if row_no in rows:
+                    subset.append(row)
+            return subset
+
         cols = [header for header in cols if header in self.headers]
 
         _dset = Dataset()
