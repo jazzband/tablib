@@ -385,6 +385,20 @@ class TablibTestCase(BaseTestCase):
         with self.assertRaises(UnsupportedFormat):
             tablib.Databook().load('Any stream', 'csv')
 
+    def test_malformed_json_preserves_existing_contents(self):
+        dataset = tablib.Dataset(('Ada',), headers=['name'], title='people')
+        workbook = tablib.Databook([tablib.Dataset(('Ada',), headers=['name'], title='people')])
+
+        for target in (dataset, workbook):
+            with self.subTest(target=type(target).__name__):
+                original = target.export('json')
+                with self.assertRaises(json.JSONDecodeError):
+                    target.load('[{"name":', 'json')
+
+                self.assertEqual(target.export('json'), original)
+                self.assertIs(target.load('[]', 'json'), target)
+                self.assertEqual(target.export('json'), '[]')
+
     def test_book_unsupported_export(self):
         book = tablib.Databook().load(
             '[{"title": "first", "data": [{"first_name": "John"}]}]',
