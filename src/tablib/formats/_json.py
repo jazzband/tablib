@@ -41,15 +41,17 @@ class JSONFormat:
     def import_set(cls, dset, in_stream):
         """Returns dataset from JSON stream."""
 
+        rows = json.load(in_stream)
         dset.wipe()
-        dset.dict = json.load(in_stream)
+        dset.dict = rows
 
     @classmethod
     def import_book(cls, dbook, in_stream):
         """Returns databook from JSON stream."""
 
+        sheets = json.load(in_stream)
         dbook.wipe()
-        for sheet in json.load(in_stream):
+        for sheet in sheets:
             data = tablib.Dataset()
             data.title = sheet['title']
             data.dict = sheet['data']
