@@ -1606,6 +1606,21 @@ class XLSXTests(BaseTestCase):
         wb = load_workbook(filename=BytesIO(_xlsx))
         self.assertEqual('A1=B1', wb.active['A1'].value)
 
+    def test_xlsx_sheet_names_colliding_after_truncation(self):
+        prefix = "Quarterly operational snapshot "
+        book = tablib.Databook(
+            [tablib.Dataset([i], title=f"{prefix}{i:02}") for i in range(12)]
+        )
+
+        exported = book.export("xlsx")
+        restored = tablib.Databook().load(exported, "xlsx", headers=False)
+        titles = [sheet.title for sheet in restored.sheets()]
+
+        self.assertEqual(len(titles), 12)
+        self.assertEqual(len({title.lower() for title in titles}), 12)
+        self.assertTrue(all(len(title) <= 31 for title in titles))
+        self.assertEqual([sheet[0][0] for sheet in restored.sheets()], list(range(12)))
+
     def test_xlsx_export_book_escape_formulae(self):
         """
         Test that formulae are sanitised on export.

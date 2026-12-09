@@ -21,11 +21,12 @@ from openpyxl.workbook import Workbook
 
 import tablib
 
+MAX_SHEET_TITLE_LENGTH = 31
 INVALID_TITLE_REGEX = re.compile(r'[\\*?:/\[\]]')
 
 
 def safe_xlsx_sheet_title(s, replace="-"):
-    return re.sub(INVALID_TITLE_REGEX, replace, s)[:31]
+    return re.sub(INVALID_TITLE_REGEX, replace, s)[:MAX_SHEET_TITLE_LENGTH]
 
 
 class XLSXFormat:
@@ -92,12 +93,24 @@ class XLSXFormat:
         wb = Workbook()
         for sheet in wb.worksheets:
             wb.remove(sheet)
+        used_titles = set()
         for i, dset in enumerate(databook._datasets):
-            ws = wb.create_sheet()
-            ws.title = (
+            title = (
                 safe_xlsx_sheet_title(dset.title, invalid_char_subst)
                 if dset.title else f"Sheet{i}"
             )
+            if not title:
+                raise ValueError("Title must have at least one character")
+
+            # Reserve space for the suffix when two titles sanitize to the same name.
+            base_title = title
+            index = 1
+            while title.lower() in used_titles:
+                suffix = str(index)
+                title = base_title[:MAX_SHEET_TITLE_LENGTH - len(suffix)] + suffix
+                index += 1
+            ws = wb.create_sheet(title=title)
+            used_titles.add(title.lower())
 
             cls.dset_sheet(dset, ws, freeze_panes=freeze_panes, escape=escape)
 
