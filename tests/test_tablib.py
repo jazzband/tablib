@@ -1069,6 +1069,23 @@ class CSVTests(BaseTestCase):
         dataset = tablib.import_set(csv_text, format="csv", skip_lines=2)
         self.assertEqual(dataset.headers, ['id', 'name', 'description'])
 
+    def test_csv_skip_lines_after_quoted_newline(self):
+        csv_text = (
+            'metadata,"a title\nwith a newline"\n'
+            'id,status\n'
+            '0007,READY\n'
+            '7,HOLD\n'
+        )
+        dataset = tablib.import_set(csv_text, format='csv', skip_lines=1)
+        self.assertEqual(dataset.headers, ['id', 'status'])
+        self.assertEqual(list(dataset), [('0007', 'READY'), ('7', 'HOLD')])
+
+        dataset = tablib.import_set(
+            csv_text, format='csv', skip_lines=2, headers=False
+        )
+        self.assertIsNone(dataset.headers)
+        self.assertEqual(list(dataset), [('0007', 'READY'), ('7', 'HOLD')])
+
     def test_csv_import_mac_os_lf(self):
         csv_text = (
             'id,name,description\r'

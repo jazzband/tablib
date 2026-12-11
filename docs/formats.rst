@@ -40,8 +40,26 @@ is headers with the ``headers`` boolean parameter (defaults to ``True``)::
 
     tablib.import_set(your_data_stream, format='csv', headers=False)
 
-It is also possible to provide the ``skip_lines`` parameter for the number of
-lines that should be skipped before starting to read data.
+For CSV input, ``skip_lines`` counts records produced by :py:func:`csv.reader`,
+not physical text lines. An embedded newline inside a quoted field belongs
+to the same record. If ``headers=True`` (the default), the first record after
+the skipped records becomes the header.
+
+For example, download the original fictional
+`four-row permit sample <https://spreadsheettoapp.ai/tools/csv-viewer#compare-filtered-downloads>`_
+as ``csv-permit-status.csv``. Its first data record contains a quoted newline.
+To skip the header and that first data record, retaining the remaining three
+records as data rather than interpreting the next row as headers::
+
+    import tablib
+
+    with open('csv-permit-status.csv', encoding='utf-8', newline='') as f:
+        dataset = tablib.import_set(
+            f, format='csv', headers=False, skip_lines=2
+        )
+
+    assert len(dataset) == 3
+    assert dataset[0] == ('7', 'HOLD', 'Depot', 'Other')
 
 .. versionchanged:: 3.1.0
 
