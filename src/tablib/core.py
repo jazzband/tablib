@@ -745,9 +745,21 @@ class Dataset:
             return self._transpose_with_headers()
 
     def stack(self, other):
-        """Stack two :class:`Dataset` instances together by
-        joining at the row level, and return new combined
-        ``Dataset`` instance."""
+        """Return a new :class:`Dataset` with the rows of ``other`` appended.
+
+        Both datasets must have the same number of columns. Rows are appended
+        by column position, and the result uses this dataset's headers. Put
+        corresponding columns in the same order before stacking.
+
+        If the datasets have the same unique headers in different orders, use
+        :meth:`~tablib.Dataset.subset` to reorder the incoming columns::
+
+            >>> from tablib import Dataset
+            >>> items = Dataset(("pen", 3), headers=["item", "price"])
+            >>> incoming = Dataset((5, "pencil"), headers=["price", "item"])
+            >>> items.stack(incoming.subset(cols=items.headers)).dict[-1]
+            {'item': 'pencil', 'price': 5}
+        """
 
         if not isinstance(other, Dataset):
             raise TypeError("'other' must be a Dataset instance")
