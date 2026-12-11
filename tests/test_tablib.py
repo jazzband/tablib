@@ -870,6 +870,69 @@ class HTMLTests(BaseTestCase):
             tablib.import_set(html_input, format="html", table_id="notfound")
         self.assertEqual('No <table> found with id="notfound" in input HTML', str(exc.exception))
 
+    def test_html_import_nested_table(self):
+        """Nested tables inside cells should not split rows or end the outer table."""
+        html_input = (
+            '<table><thead><tr><th>Name</th><th>Details</th></tr></thead>'
+            '<tr><td>A</td><td>before <table id="inner">'
+            '<tr><td>one</td></tr><tr><td>two</td></tr>'
+            '</table> after</td></tr><tr><td>B</td><td>end</td></tr></table>'
+        )
+        dataset = tablib.import_set(html_input, format="html")
+        self.assertEqual(['Name', 'Details'], dataset.headers)
+        self.assertEqual([
+            ('A', 'before onetwo after'),
+            ('B', 'end'),
+        ], dataset[:])
+
+        # Selecting the inner table by id still imports it independently.
+        inner = tablib.import_set(html_input, format="html", table_id="inner")
+        self.assertIsNone(inner.headers)
+        self.assertEqual([('one',), ('two',)], inner[:])
+
+    def test_html_import_nested_table_single_row(self):
+        """A single-row nested table should not terminate the outer table early."""
+        html_input = (
+            '<table><thead><tr><th>Name</th><th>Details</th></tr></thead>'
+            '<tr><td>A</td><td>before <table>'
+            '<tr><td>one</td></tr>'
+            '</table> after</td></tr><tr><td>B</td><td>end</td></tr></table>'
+        )
+        dataset = tablib.import_set(html_input, format="html")
+        self.assertEqual(['Name', 'Details'], dataset.headers)
+        self.assertEqual([
+            ('A', 'before one after'),
+            ('B', 'end'),
+        ], dataset[:])
+
+    def test_html_import_nested_table_with_thead_and_deep_nesting(self):
+        """Deeply nested tables and inner thead elements do not affect outer structure."""
+        html_input = (
+            '<table><thead><tr><th>Name</th>'
+            '<th>Details <table><tr><td>meta</td></tr></table></th></tr></thead>'
+            '<tr><td>A</td><td><table><thead><tr><th>H</th></tr></thead>'
+            '<tr><td>mid <table><tr><td>deep</td></tr></table></td></tr>'
+            '</table> tail</td></tr>'
+            '<tr><td>B</td><td>end</td></tr></table>'
+        )
+        dataset = tablib.import_set(html_input, format="html")
+        self.assertEqual(['Name', 'Details meta'], dataset.headers)
+        self.assertEqual([
+            ('A', 'Hmid deep tail'),
+            ('B', 'end'),
+        ], dataset[:])
+
+        html_nested_target = (
+            '<table><tr><td>outer</td><td>'
+            '<table id="inner"><thead><tr><th>K</th><th>V</th></tr></thead>'
+            '<tr><td>1</td><td>x <table><tr><td>y</td></tr></table> z</td></tr>'
+            '<tr><td>2</td><td>done</td></tr></table>'
+            '</td></tr></table>'
+        )
+        inner = tablib.import_set(html_nested_target, format="html", table_id="inner")
+        self.assertEqual(['K', 'V'], inner.headers)
+        self.assertEqual([('1', 'x y z'), ('2', 'done')], inner[:])
+
 
 class RSTTests(BaseTestCase):
     def test_rst_force_grid(self):
