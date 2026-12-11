@@ -76,6 +76,7 @@ class TablibHTMLParser(HTMLParser):
         self.table_id = table_id
         self.table_found = False
         self.table_open = False
+        self.nested_table_depth = 0
         self.thead_open = False
         self.cell_open = False
         self.headers = []
@@ -90,13 +91,20 @@ class TablibHTMLParser(HTMLParser):
             self.table_open = True
             self.table_found = True
         elif self.table_open:
-            if tag == 'thead':
-                self.thead_open = True
-            elif tag in ['td', 'th']:
-                self.cell_open = True
+            if tag == 'table':
+                self.nested_table_depth += 1
+            elif self.nested_table_depth == 0:
+                if tag == 'thead':
+                    self.thead_open = True
+                elif tag in ['td', 'th']:
+                    self.cell_open = True
 
     def handle_endtag(self, tag):
         if not self.table_open:
+            return
+        if self.nested_table_depth > 0:
+            if tag == 'table':
+                self.nested_table_depth -= 1
             return
         if tag == 'table':
             self.table_open = False
