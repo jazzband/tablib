@@ -9,12 +9,14 @@
 """
 
 __lazy_modules__ = {
+    "bisect",
     "copy",
     "operator",
     "tablib.exceptions",
     "tablib.utils",
 }
 
+from bisect import insort_right
 from copy import copy
 from operator import itemgetter
 
@@ -593,8 +595,8 @@ class Dataset:
     def insert_separator(self, index, text='-'):
         """Adds a separator to :class:`Dataset` at given index."""
 
-        sep = (index, text)
-        self._separators.append(sep)
+        # Spreadsheet exporters offset each separator by the number of preceding ones.
+        insort_right(self._separators, (index, text), key=itemgetter(0))
 
     def append_separator(self, text='-'):
         """Adds a :ref:`separator <separators>` to the :class:`Dataset`."""
