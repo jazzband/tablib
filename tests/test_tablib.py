@@ -540,6 +540,34 @@ class TablibTestCase(BaseTestCase):
         self.assertEqual(column_stacked[0], ("x", "y", "1", "2", "3"))
         self.assertEqual(column_stacked[1], ("p", "q", "4", "5", "6"))
 
+    def test_filter_isolates_column_edits(self):
+        data.headers = ['name', 'price']
+        data.append(('pear', 2), tags=['sale', 'fruit'])
+        data.append(('carrot', 3))
+
+        sale = data.filter('sale')
+        del sale['price']
+
+        self.assertEqual(sale.filter('fruit')[:], [('pear',)])
+        self.assertEqual(data.headers, ['name', 'price'])
+        self.assertEqual(data[:], [('pear', 2), ('carrot', 3)])
+
+    def test_filter_isolates_column_configuration(self):
+        data.headers = ['name']
+        data.append(('pear',), tags=['sale'])
+        data.append_col(lambda row: len(row[0]), header='length')
+
+        sale = data.filter('sale')
+        sale.add_formatter('name', str.upper)
+        del sale['length']
+
+        self.assertEqual(sale.dict, [{'name': 'PEAR'}])
+        data.append(('carrot',))
+        self.assertEqual(data.dict, [
+            {'name': 'pear', 'length': 4},
+            {'name': 'carrot', 'length': 6},
+        ])
+
     def test_sorting(self):
         """Sort columns."""
 
