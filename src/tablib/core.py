@@ -650,7 +650,11 @@ class Dataset:
         that do not contain the given :ref:`tags <tags>`.
         """
         _dset = copy(self)
-        _dset._data = [row for row in _dset._data if row.has_tag(tag)]
+        _dset._data = [row.copy() for row in self._data if row.has_tag(tag)]
+        _dset.__headers = copy(self.__headers)
+        _dset._formatters = self._formatters.copy()
+        _dset._dynamic_columns = self._dynamic_columns.copy()
+        _dset._separators = self._separators.copy()
 
         return _dset
 
