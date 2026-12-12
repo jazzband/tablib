@@ -372,6 +372,20 @@ class TablibTestCase(BaseTestCase):
                 data.append(['asdf', 'asdf', 'asdf'])
         self._test_export_data_in_all_formats(data)
 
+    def test_out_of_order_separators(self):
+        dataset = tablib.Dataset(['Alice'], ['Bob'], ['Carol'], headers=['Name'])
+        dataset.insert_separator(3, 'Second group')
+        dataset.insert_separator(1, 'First group')
+        dataset.insert_separator(1, 'Details')
+
+        for fmt in ('xls', 'xlsx', 'ods'):
+            with self.subTest(fmt=fmt):
+                result = tablib.Dataset().load(dataset.export(fmt), format=fmt)
+                self.assertEqual(
+                    result['Name'],
+                    ['First group', 'Details', 'Alice', 'Bob', 'Second group', 'Carol'],
+                )
+
     def test_book_export_no_exceptions(self):
         """Test that various exports don't error out."""
 
