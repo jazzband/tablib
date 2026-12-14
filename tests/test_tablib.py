@@ -2144,3 +2144,14 @@ class SQLFormatTests(unittest.TestCase):
         expected = ("INSERT INTO schema_name.custom_table (col1,col2)"
                     " VALUES (1, 'test');\nCOMMIT;\n")
         self.assertEqual(sql, expected)
+
+    def test_stack_aligns_columns_by_header(self):
+        """Stacking headed datasets keeps values under their own headers."""
+
+        left = tablib.Dataset(("pen", 3), headers=["item", "price"])
+        right = tablib.Dataset((5, "pencil"), headers=["price", "item"])
+
+        stacked = left.stack(right)
+
+        self.assertEqual(stacked.headers, ["item", "price"])
+        self.assertEqual(stacked.dict[1], {"item": "pencil", "price": 5})
