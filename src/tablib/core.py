@@ -761,6 +761,20 @@ class Dataset:
         rows_to_stack = list(_dset._data)
         other_rows = list(other._data)
 
+        # Rows are appended by position, so when both datasets are headed and
+        # the headers are the same but in a different order, put the other
+        # dataset's columns in this dataset's order first.
+        if (
+            self.headers
+            and other.headers
+            and self.headers != other.headers
+            and set(self.headers) == set(other.headers)
+        ):
+            order = [other.headers.index(header) for header in self.headers]
+            other_rows = [
+                tuple(row[index] for index in order) for row in other_rows
+            ]
+
         rows_to_stack.extend(other_rows)
         _dset._data = rows_to_stack
 
