@@ -2145,6 +2145,29 @@ class SQLFormatTests(unittest.TestCase):
                     " VALUES (1, 'test');\nCOMMIT;\n")
         self.assertEqual(sql, expected)
 
+    def test_stack_aligns_columns_by_header_keeps_tags(self):
+        data = tablib.Dataset(headers=["item", "price"])
+        data.append(("pen", 1))
+        other = tablib.Dataset(headers=["price", "item"])
+        other.append((5, "pencil"), tags=["incoming"])
+
+        stacked = data.stack(other)
+
+        self.assertEqual(stacked[-1], ("pencil", 5))
+        self.assertEqual(stacked.filter("incoming").dict[0],
+                         {"item": "pencil", "price": 5})
+
+    def test_stack_aligns_columns_by_header_ignores_repeated_headers(self):
+        data = tablib.Dataset(headers=["a", "a", "b"])
+        data.append((1, 3, 2))
+        other = tablib.Dataset(headers=["a", "b", "a"])
+        other.append((4, 3, 2))
+
+        stacked = data.stack(other)
+
+        self.assertEqual(stacked.headers, ["a", "a", "b"])
+        self.assertEqual(list(stacked[1]), [4, 3, 2])
+
     def test_stack_aligns_columns_by_header(self):
         """Stacking headed datasets keeps values under their own headers."""
 
