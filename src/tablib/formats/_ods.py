@@ -164,7 +164,11 @@ class ODSFormat:
             if value is None:
                 return ''
             if value_type == 'float':
-                return float(value)
+                number = float(value)
+                # Adjacent integers can round to the same float starting at 2**53.
+                if abs(number) >= 2**53 and value.lstrip('+-').isdecimal():
+                    return int(value)
+                return number
             if value_type == 'date':
                 return convert_date(value)
             return value  # Any other type default to 'string'
