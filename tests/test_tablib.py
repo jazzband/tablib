@@ -405,6 +405,27 @@ class TablibTestCase(BaseTestCase):
             dset = tablib.Dataset().load(fh, 'xlsx')
         self.assertEqual(eval(dset.json)[0]['last_name'], 'Adams')
 
+    @unittest.skipIf(pandas is None, "pandas is not installed")
+    def test_import_dataframe_with_duplicate_columns(self):
+        frame = pandas.DataFrame(
+            [[7, 'cat', 3], [1, 'dog', 8]],
+            columns=['score', 'label', 'score'],
+            index=[9, 13],
+        )
+        for format_ in ('df', None):
+            with self.subTest(format=format_):
+                dataset = tablib.Dataset().load(frame, format_)
+                self.assertEqual(dataset.headers, ['score', 'label', 'score'])
+                self.assertEqual(dataset[:], [(7, 'cat', 3), (1, 'dog', 8)])
+
+    @unittest.skipIf(pandas is None, "pandas is not installed")
+    def test_import_dataframe_with_duplicate_nullable_columns(self):
+        frame = pandas.DataFrame([[7, None]], columns=[0, 0], dtype='Int64')
+        self.founders.load(frame, 'df')
+        self.assertEqual(self.founders.headers, [0, 0])
+        self.assertEqual(self.founders[:], [(7, None)])
+        self.assertEqual(list(frame.columns), [0, 0])
+
     def test_empty_file(self):
         tmp_file = tempfile.NamedTemporaryFile()
         dset = tablib.Dataset().load(tmp_file, 'yaml')

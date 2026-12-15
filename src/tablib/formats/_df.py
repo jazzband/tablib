@@ -38,4 +38,11 @@ class DataFrameFormat:
     def import_set(cls, dset, in_stream):
         """Returns dataset from DataFrame."""
         dset.wipe()
-        dset.dict = in_stream.to_dict(orient='records')
+        if not in_stream.columns.is_unique:
+            # Use positional keys so repeated labels don't overwrite earlier values.
+            headers = list(in_stream.columns)
+            positional = in_stream.set_axis(range(len(headers)), axis='columns')
+            dset.dict = positional.to_dict(orient='records')
+            dset.headers = headers
+        else:
+            dset.dict = in_stream.to_dict(orient='records')
