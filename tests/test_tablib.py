@@ -1286,6 +1286,15 @@ class ODSTests(BaseTestCase):
         self.assertIs(data.dict[1]['flag'], False)
         self.assertEqual(data.dict[0]['name'], 'alice')
 
+    def test_ods_export_import_large_integers(self):
+        ids = [2**53, 2**53 + 1, -(2**53 + 1)]
+        data.headers = ['id']
+        for value in ids:
+            data.append([value])
+
+        loaded = tablib.Dataset().load(data.ods, 'ods')
+        self.assertEqual(loaded['id'], ids)
+
     def test_ods_export_display(self):
         """Test that exported datetime types are displayed correctly in office software"""
         date = dt.date(2019, 10, 4)
