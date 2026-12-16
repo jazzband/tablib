@@ -1769,6 +1769,19 @@ class JSONTests(BaseTestCase):
 
         self.assertEqual(founders_json, expected_json)
 
+    def test_json_export_unsupported_cell(self):
+        dataset = tablib.Dataset(({1, 2},), headers=['values'])
+
+        with self.assertRaisesRegex(TypeError, 'Object of type set is not JSON serializable'):
+            dataset.export('json')
+
+    def test_json_export_book_unsupported_cell(self):
+        dataset = tablib.Dataset(({1, 2},), headers=['values'])
+        databook = tablib.Databook([dataset])
+
+        with self.assertRaisesRegex(TypeError, 'Object of type set is not JSON serializable'):
+            databook.export('json')
+
     def test_json_list_of_lists(self):
         input_json = "[[1,2],[3,4]]"
         expected_yaml = "- [1, 2]\n- [3, 4]\n"

@@ -13,10 +13,9 @@ import tablib
 def serialize_objects_handler(obj):
     if isinstance(obj, (decimal.Decimal, UUID)):
         return str(obj)
-    elif hasattr(obj, 'isoformat'):
+    if hasattr(obj, 'isoformat'):
         return obj.isoformat()
-    else:
-        return obj
+    raise TypeError(f'Object of type {type(obj).__name__} is not JSON serializable')
 
 
 class JSONFormat:
