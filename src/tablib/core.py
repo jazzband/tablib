@@ -556,6 +556,7 @@ class Dataset:
         col = self._clean_col(col)
         self._validate(col=col)
 
+        width = self.width
         if self.headers:
             # pop the first item off, add to headers
             if not header:
@@ -575,6 +576,19 @@ class Dataset:
                 self._data[i] = row
         else:
             self._data = [Row([row]) for row in col]
+
+        if self._formatters:
+            # Match list.insert's handling of negative and out-of-range indices.
+            position = slice(index, index).indices(width)[0]
+            formatters = []
+            for target, callback in self._formatters:
+                if target is not None:
+                    if position <= target < width:
+                        target += 1
+                    elif -width <= target < position - width:
+                        target -= 1
+                formatters.append((target, callback))
+            self._formatters = formatters
 
     def rpush_col(self, col, header=None):
         """Adds a column to the end of the :class:`Dataset`.
