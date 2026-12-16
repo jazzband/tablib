@@ -747,7 +747,12 @@ class Dataset:
     def stack(self, other):
         """Stack two :class:`Dataset` instances together by
         joining at the row level, and return new combined
-        ``Dataset`` instance."""
+        ``Dataset`` instance.
+
+        When both datasets have headers with the same names in a different
+        order, the other dataset's rows are reordered to match this dataset's
+        headers before they are appended. Datasets with repeated headers are
+        appended positionally, as before."""
 
         if not isinstance(other, Dataset):
             raise TypeError("'other' must be a Dataset instance")
