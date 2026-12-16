@@ -627,6 +627,23 @@ class TablibTestCase(BaseTestCase):
         # Test once more as the result should be the same
         self.assertEqual(self.founders.dict, expected)
 
+    def test_insert_col_keeps_formatters_on_their_columns(self):
+        data = tablib.Dataset(('a', 'b', 'c'), headers=['first', 'middle', 'last'])
+        data.add_formatter('middle', str.upper)
+        data.add_formatter(0, lambda value: value * 2)
+        data.add_formatter(None, lambda value: value + '!')
+
+        data.insert_col(-2, ['x'], header='inserted')
+        self.assertEqual(data.dict, [
+            {'first': 'aa!', 'inserted': 'x!', 'middle': 'B!', 'last': 'c!'},
+        ])
+
+    def test_append_col_preserves_negative_formatter_index(self):
+        data = tablib.Dataset(('a', 'b'))
+        data.add_formatter(-1, str.upper)
+        data.append_col(['c'])
+        self.assertEqual(data.dict, [['a', 'B', 'c']])
+
     def test_formatters_all_cols(self):
         """
         Passing None as first add_formatter param apply formatter to all columns.
