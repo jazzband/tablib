@@ -326,6 +326,13 @@ Using chaining you can get a filter type and. ::
 
 It's that simple. The original :class:`Dataset` is untouched.
 
+Selecting columns with ``subset()`` keeps the tags on each selected row,
+so you can still filter the result. ::
+
+    >>> names = students.subset(cols=['first'])
+    >>> names.filter('creative')[:]
+    [('Daniel',), ('Bessie',)]
+
 Open an Excel Workbook and read first sheet
 -------------------------------------------
 
