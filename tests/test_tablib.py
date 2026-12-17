@@ -1469,6 +1469,28 @@ class XLSTests(BaseTestCase):
         self.assertEqual(new_data.sheets()[0].title, 'bad name -------qwertyuiopasdfg')
 
 
+    def test_xls_book_colliding_sheet_titles(self):
+        cases = [
+            (['a' * 31 + '1', 'a' * 31 + '2'], ['a' * 31, 'a' * 27 + ' (2)']),
+            (['sales/east', 'sales?east'], ['sales-east', 'sales-east (2)']),
+            (['Sales', 'sales'], ['Sales', 'sales (2)']),
+            (['Sales', 'Sales (2)', 'Sales'], ['Sales', 'Sales (2)', 'Sales (3)']),
+            (['Sales', 'Costs'], ['Sales', 'Costs']),
+        ]
+        for titles, expected in cases:
+            with self.subTest(titles=titles):
+                datasets = [tablib.Dataset([i], title=title) for i, title in enumerate(titles)]
+                book = tablib.Databook(datasets)
+                exported = book.export('xls')
+                workbook = xlrd.open_workbook(file_contents=exported)
+                self.assertEqual(workbook.sheet_names(), expected)
+                self.assertTrue(all(len(title) <= 31 for title in workbook.sheet_names()))
+                self.assertEqual(
+                    [sheet.cell_value(0, 0) for sheet in workbook.sheets()],
+                    list(range(len(titles))),
+                )
+                self.assertEqual([dataset.title for dataset in datasets], titles)
+
 class XLSXTests(BaseTestCase):
     def _get_width(self, data, input_arg):
         xlsx_content = data.export('xlsx', column_width=input_arg)
