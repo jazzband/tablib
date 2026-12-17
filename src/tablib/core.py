@@ -854,7 +854,7 @@ class Dataset:
                     raise KeyError
 
             if row_no in rows:
-                _dset.append(row=Row(data_row))
+                _dset.append(data_row, tags=row.tags)
 
         return _dset
 
