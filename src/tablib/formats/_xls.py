@@ -80,12 +80,20 @@ class XLSFormat:
 
         wb = xlwt.Workbook(encoding='utf8')
 
+        used_titles = set()
         for i, dset in enumerate(databook._datasets):
-            ws = wb.add_sheet(safe_xls_sheet_title(
-                dset.title, invalid_char_subst)
+            base_title = (
+                safe_xls_sheet_title(dset.title, invalid_char_subst)
                 if dset.title else f"Sheet{i}"
             )
-
+            title = base_title
+            suffix_number = 2
+            while title.lower() in used_titles:
+                suffix = f" ({suffix_number})"
+                title = base_title[:31 - len(suffix)] + suffix
+                suffix_number += 1
+            used_titles.add(title.lower())
+            ws = wb.add_sheet(title)
             cls.dset_sheet(dset, ws)
 
         stream = BytesIO()
