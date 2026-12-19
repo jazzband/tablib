@@ -516,6 +516,25 @@ class TablibTestCase(BaseTestCase):
         self.assertEqual(column_stacked[0],
                          ("John", "Adams", 90, "John", "Adams", 90))
 
+    def test_column_stacking_preserves_repeated_headers(self):
+        left = tablib.Dataset((1, 2), (3, 4), headers=['x', 'x'])
+        right = tablib.Dataset((5, 6), (7, 8), headers=['x', 'x'])
+
+        joined = left.stack_cols(right)
+
+        self.assertEqual(joined.headers, ['x', 'x', 'x', 'x'])
+        self.assertEqual(joined[0], (1, 2, 5, 6))
+        self.assertEqual(joined[1], (3, 4, 7, 8))
+
+    def test_column_stacking_with_numeric_spreadsheet_headers(self):
+        left = tablib.Dataset(('a', 'b'), headers=[2023, 2024])
+        right = tablib.Dataset(('c',), headers=[2025])
+
+        joined = left.stack_cols(right)
+
+        self.assertEqual(joined.headers, [2023, 2024, 2025])
+        self.assertEqual(joined[0], ('a', 'b', 'c'))
+
     def test_stack_rejects_non_dataset(self):
         """stack() and stack_cols() raise TypeError for non-Dataset input."""
         with self.assertRaises(TypeError):

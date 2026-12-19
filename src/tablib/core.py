@@ -782,29 +782,12 @@ class Dataset:
         if self.height != other.height:
             raise InvalidDimensions
 
-        try:
-            new_headers = self.headers + other.headers
-        except TypeError:
-            new_headers = None
-
-        _dset = Dataset()
-
-        if self.headers:
-            for column in self.headers:
-                _dset.append_col(col=self[column])
-
-            for column in other.headers:
-                _dset.append_col(col=other[column])
-        else:
-            for index in range(self.width):
-                _dset.append_col(col=self.get_col(index))
-
-            for index in range(other.width):
-                _dset.append_col(col=other.get_col(index))
-
-        _dset.headers = new_headers
-
-        return _dset
+        headers = self.headers + other.headers if self.headers else None
+        combined = Dataset(headers=headers)
+        # Headers need not be unique, so combine each pair of rows by position.
+        for left, right in zip(self, other):
+            combined.append(left + right)
+        return combined
 
     def remove_duplicates(self):
         """Removes all duplicate rows from the :class:`Dataset` object
