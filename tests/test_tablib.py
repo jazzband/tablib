@@ -924,6 +924,21 @@ class RSTTests(BaseTestCase):
             "==========  =========  ===",
         )
 
+    def test_rst_export_empty_column_without_headers(self):
+        # A column that is empty in every row gives that column a width of 0
+        # when there are no headers to enforce a minimum. That used to raise
+        # "ValueError: invalid width 0 (must be > 0)" while wrapping the cells.
+        data = tablib.Dataset()
+        data.append(('', 'a'))
+        data.append(('', 'b'))
+        self.assertEqual(
+            data.export('rst'),
+            '=  =\n'
+            '   a\n'
+            '   b\n'
+            '=  ='
+        )
+
 
 class CSVTests(BaseTestCase):
     def test_csv_format_detect(self):
@@ -1472,8 +1487,10 @@ class XLSXTests(BaseTestCase):
         data = self._xlsx_cell_values_data(cls=tablib.Dataset)
         width_before = self._get_width(data, column_width)
         data.append([
-            'verylongvalue-verylongvalue-verylongvalue-verylongvalue-'
-            'verylongvalue-verylongvalue-verylongvalue-verylongvalue',
+            (
+                'verylongvalue-verylongvalue-verylongvalue-verylongvalue-'
+                'verylongvalue-verylongvalue-verylongvalue-verylongvalue'
+            ),
         ])
         width_after = self._get_width(data, width_before)
         return width_before, width_after
@@ -1484,8 +1501,10 @@ class XLSXTests(BaseTestCase):
         data = self._xlsx_cell_values_data(cls=tablib.Databook)
         width_before = self._get_width(data, column_width)
         data.sheets()[0].append([
-            'verylongvalue-verylongvalue-verylongvalue-verylongvalue-'
-            'verylongvalue-verylongvalue-verylongvalue-verylongvalue',
+            (
+                'verylongvalue-verylongvalue-verylongvalue-verylongvalue-'
+                'verylongvalue-verylongvalue-verylongvalue-verylongvalue'
+            ),
         ])
         width_after = self._get_width(data, width_before)
         return width_before, width_after
@@ -1991,6 +2010,11 @@ class DBFTests(BaseTestCase):
         self.assertFalse(fmt.detect(_csv))
         self.assertFalse(fmt.detect(_json))
         self.assertFalse(fmt.detect(_bunk))
+
+    def test_dbf_format_extension(self):
+        """Test the DBF format advertises its own file extension."""
+        fmt = registry.get_format('dbf')
+        self.assertEqual(('dbf',), fmt.extensions)
 
 
 class JiraTests(BaseTestCase):
