@@ -8,11 +8,11 @@ from tablib import Dataset
     [
         ('<tr><th>Name</th></tr><tr><td>Alice</td></tr>',
          ['Name'], [('Alice',)]),
-        ('<tbody><tr><th>Name</th><th>Age</th></tr>'
-         '<tr><td>Alice</td><td>20</td></tr></tbody>',
+        (('<tbody><tr><th>Name</th><th>Age</th></tr>'
+          '<tr><td>Alice</td><td>20</td></tr></tbody>'),
          ['Name', 'Age'], [('Alice', '20')]),
-        ('<thead><tr><th>Name</th></tr></thead>'
-         '<tbody><tr><th>Alice</th></tr></tbody>',
+        (('<thead><tr><th>Name</th></tr></thead>'
+          '<tbody><tr><th>Alice</th></tr></tbody>'),
          ['Name'], [('Alice',)]),
         ('<tr><th scope="row">Alice</th><td>20</td></tr>',
          None, [('Alice', '20')]),
