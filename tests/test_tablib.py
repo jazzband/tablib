@@ -1973,6 +1973,17 @@ class DBFTests(BaseTestCase):
                     )
                 index += 1
 
+    def test_dbf_character_field_width_in_bytes(self):
+        dataset = tablib.Dataset(headers=['word', 'city', 'n'])
+        dataset.append(('Ελλάδα', 'Αθήνα', 1))
+        dataset.append(('界' * 27, 'tail', 2))
+
+        result = tablib.Dataset().load(dataset.export('dbf'), 'dbf')
+
+        self.assertEqual(result[0], dataset[0])
+        # Only 26 complete three-byte characters fit in an 80-byte field.
+        self.assertEqual(result[1], ('界' * 26, 'tail', 2))
+
     def test_dbf_format_detect(self):
         """Test the DBF format detection."""
         _dbf = (b'\x03r\x06\x03\x03\x00\x00\x00\x81\x00\xab\x00\x00'
