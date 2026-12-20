@@ -60,7 +60,7 @@ Let's say you want to collect a simple list of names. ::
 You can get a nice, Pythonic view of the dataset at any time with :class:`Dataset.dict`::
 
     >>> data.dict
-    [('Kenneth', 'Reitz'), ('Bessie', 'Monke')]
+    [['Kenneth', 'Reitz'], ['Bessie', 'Monke']]
 
 
 
@@ -77,8 +77,7 @@ To do so, set :class:`Dataset.headers`. ::
 Now our data looks a little different. ::
 
     >>> data.dict
-    [{'Last Name': 'Reitz', 'First Name': 'Kenneth'},
-     {'Last Name': 'Monke', 'First Name': 'Bessie'}]
+    [{'First Name': 'Kenneth', 'Last Name': 'Reitz'}, {'First Name': 'Bessie', 'Last Name': 'Monke'}]
 
 
 
@@ -95,8 +94,7 @@ Now that we have a basic :class:`Dataset` in place, let's add a column of **ages
 Let's view the data now. ::
 
     >>> data.dict
-    [{'Last Name': 'Reitz', 'First Name': 'Kenneth', 'Age': 22},
-     {'Last Name': 'Monke', 'First Name': 'Bessie', 'Age': 20}]
+    [{'First Name': 'Kenneth', 'Last Name': 'Reitz', 'Age': 22}, {'First Name': 'Bessie', 'Last Name': 'Monke', 'Age': 20}]
 
 It's that easy.
 
@@ -185,9 +183,9 @@ To do so, we access the :class:`Dataset` as if it were a standard Python diction
 You can also access the column using its index. ::
 
     >>> data.headers
-    ['Last Name', 'First Name', 'Age']
+    ['First Name', 'Last Name', 'Age']
     >>> data.get_col(1)
-    ['Kenneth', 'Bessie']
+    ['Reitz', 'Monke']
 
 Let's find the average age. ::
 
