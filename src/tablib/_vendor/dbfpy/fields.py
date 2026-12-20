@@ -1,3 +1,4 @@
+import codecs
 import datetime
 import struct
 from functools import total_ordering
@@ -215,7 +216,10 @@ class DbfCharacterFieldDef(DbfFieldDef):
 
     def encodeValue(self, value):
         """Return raw data string encoded from a ``value``."""
-        return str(value)[:self.length].ljust(self.length)
+        # DBF widths are in bytes. Leave any incomplete final character unconsumed.
+        raw = str(value)[:self.length].encode('utf-8')
+        text, used = codecs.utf_8_decode(raw[:self.length], 'strict', False)
+        return text + ' ' * (self.length - used)
 
 
 class DbfNumericFieldDef(DbfFieldDef):
