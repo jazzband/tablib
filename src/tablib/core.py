@@ -326,7 +326,7 @@ class Dataset:
     def _get_dict(self):
         """A native Python representation of the :class:`Dataset` object. If headers have
         been set, a list of Python dictionaries will be returned. If no headers have been set,
-        a list of tuples (rows) will be returned instead.
+        a list of lists (rows) will be returned instead.
 
         A dataset object can also be imported by setting the `Dataset.dict` attribute: ::
 
@@ -339,7 +339,7 @@ class Dataset:
     def _set_dict(self, pickle):
         """A native Python representation of the Dataset object. If headers have been
         set, a list of Python dictionaries will be returned. If no headers have been
-        set, a list of tuples (rows) will be returned instead.
+        set, a list of lists (rows) will be returned instead.
 
         A dataset object can also be imported by setting the :attr:`Dataset.dict` attribute. ::
 
@@ -693,7 +693,7 @@ class Dataset:
 
     def _transpose_with_headers(self):
         """Transpose a :class:`Dataset`, turning rows into columns and vice
-        versa, returning a new ``Dataset`` instance. The first row of the
+        versa, returning a new ``Dataset`` instance. The first column of the
         original instance becomes the new header row."""
 
         _dset = Dataset()
@@ -732,8 +732,8 @@ class Dataset:
     def transpose(self):
         """Transpose a :class:`Dataset`, turning rows into columns and vice
         versa, returning a new ``Dataset`` instance. If the instance has
-        headers, the first row of the original instance becomes the new header
-        row."""
+        headers, the first column of the original instance becomes the new
+        header row."""
 
         # Don't transpose if there is no data
         if not self:
