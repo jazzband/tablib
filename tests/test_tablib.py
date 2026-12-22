@@ -445,6 +445,23 @@ class TablibTestCase(BaseTestCase):
         )
         self.assertEqual(tablib.detect_format(_bunk), None)
 
+    def test_auto_format_detect_preserves_stream_position(self):
+        for delimiter, format_name in ((',', 'csv'), ('\t', 'tsv')):
+            with self.subTest(format_name=format_name):
+                stream = StringIO(
+                    'Skipped preamble\n'
+                    f'name{delimiter}score\nAda{delimiter}9\nGrace{delimiter}7\n'
+                )
+                stream.readline()
+                start = stream.tell()
+
+                self.assertEqual(tablib.detect_format(stream), format_name)
+                self.assertEqual(stream.tell(), start)
+
+                dataset = tablib.import_set(stream)
+                self.assertEqual(dataset.headers, ['name', 'score'])
+                self.assertEqual(dataset[:], [('Ada', '9'), ('Grace', '7')])
+
     def test_transpose(self):
         """Transpose a dataset."""
 

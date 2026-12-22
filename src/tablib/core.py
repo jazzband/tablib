@@ -937,6 +937,12 @@ class Databook:
 def detect_format(stream):
     """Return format name of given stream (file-like object, string, or bytestring)."""
     stream = normalize_input(stream)
+    seek = getattr(stream, 'seek', None)
+    try:
+        position = stream.tell() if seek is not None else 0
+    except (AttributeError, OSError):
+        position = 0
+
     fmt_title = None
     for fmt in registry.formats():
         try:
@@ -946,8 +952,8 @@ def detect_format(stream):
         except AttributeError:
             pass
         finally:
-            if hasattr(stream, 'seek'):
-                stream.seek(0)
+            if seek is not None:
+                seek(position)
     return fmt_title
 
 
