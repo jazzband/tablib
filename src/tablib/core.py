@@ -491,7 +491,10 @@ class Dataset:
         :method:`Dataset.append`
         """
 
-        for row in rows:
+        for index, row in enumerate(rows):
+            if index == 0:
+                # Reuse one-shot tags without consuming them for an empty batch.
+                tags = tuple(tags)
             self.append(row, tags)
 
     def lpop(self):
