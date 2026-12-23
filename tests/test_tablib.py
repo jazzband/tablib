@@ -1769,6 +1769,18 @@ class JSONTests(BaseTestCase):
 
         self.assertEqual(founders_json, expected_json)
 
+    def test_json_xlsx_durations(self):
+        durations = tablib.Dataset(
+            (dt.timedelta(hours=28, minutes=30), dt.timedelta()),
+            headers=['elapsed', 'idle'],
+        )
+        sheet = tablib.Dataset().load(durations.export('xlsx'), format='xlsx')
+        expected = [{'elapsed': '1 day, 4:30:00', 'idle': '0:00:00'}]
+        self.assertEqual(json.loads(sheet.export('json')), expected)
+
+        workbook = tablib.Databook([sheet])
+        self.assertEqual(json.loads(workbook.export('json'))[0]['data'], expected)
+
     def test_json_list_of_lists(self):
         input_json = "[[1,2],[3,4]]"
         expected_yaml = "- [1, 2]\n- [3, 4]\n"
