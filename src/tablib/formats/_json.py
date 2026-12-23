@@ -1,17 +1,18 @@
 """ Tablib - JSON Support
 """
 
-__lazy_modules__ = {"decimal", "json", "uuid"}
+__lazy_modules__ = {"datetime", "decimal", "json", "uuid"}
 
 import decimal
 import json
+from datetime import timedelta
 from uuid import UUID
 
 import tablib
 
 
 def serialize_objects_handler(obj):
-    if isinstance(obj, (decimal.Decimal, UUID)):
+    if isinstance(obj, (decimal.Decimal, timedelta, UUID)):
         return str(obj)
     elif hasattr(obj, 'isoformat'):
         return obj.isoformat()
