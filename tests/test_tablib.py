@@ -75,6 +75,16 @@ class TablibTestCase(BaseTestCase):
         finally:
             registry._formats = saved_registry
 
+    def test_extend_with_tag_iterator(self):
+        dataset = tablib.Dataset(headers=['id'])
+        dataset.extend([[1], [2]], tags=iter(['batch']))
+        self.assertEqual(list(dataset.filter('batch')), [(1,), (2,)])
+
+    def test_empty_extend_does_not_consume_tags(self):
+        tags = iter(['batch'])
+        tablib.Dataset().extend([], tags=tags)
+        self.assertEqual(list(tags), ['batch'])
+
     def test_empty_append(self):
         """Verify append() correctly adds tuple with no headers."""
         new_row = (1, 2, 3)
