@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 """Tests for Tablib."""
 
+import csv
 import datetime as dt
 import doctest
 import json
@@ -941,6 +942,43 @@ class RSTTests(BaseTestCase):
 
 
 class CSVTests(BaseTestCase):
+    def test_failed_delimited_import_keeps_original_rows_and_tags(self):
+        for fmt, delimiter in [('csv', ','), ('tsv', '\t')]:
+            with self.subTest(fmt=fmt):
+                dataset = tablib.Dataset(headers=['original'])
+                dataset.append(['saved'], tags=['keep'])
+                text = 'a,b\n1,2\n3,4,5\n'.replace(',', delimiter)
+                with self.assertRaises(tablib.InvalidDimensions):
+                    dataset.load(text, format=fmt)
+                self.assertEqual(dataset.headers, ['original'])
+                self.assertEqual(list(dataset), [('saved',)])
+                self.assertEqual(list(dataset.filter('keep')), [('saved',)])
+
+    def test_failed_csv_assignment_keeps_original_dataset(self):
+        dataset = tablib.Dataset(['saved'], headers=['original'])
+        with self.assertRaises(tablib.InvalidDimensions):
+            dataset.csv = 'a,b\n1,2\n3,4,5\n'
+        self.assertEqual(dataset.dict, [{'original': 'saved'}])
+
+    def test_strict_csv_error_allows_retry(self):
+        dataset = tablib.Dataset(['saved'], headers=['original'])
+        with self.assertRaises(csv.Error):
+            dataset.load('a,b\n1,2\n"unfinished', format='csv', strict=True)
+        self.assertEqual(dataset.dict, [{'original': 'saved'}])
+        self.assertIs(dataset.load('a,b\n1,2\n', format='csv'), dataset)
+        self.assertEqual(dataset.dict, [{'a': '1', 'b': '2'}])
+
+    def test_interrupted_csv_stream_keeps_original_dataset(self):
+        def rows():
+            yield 'a,b\n'
+            yield '1,2\n'
+            raise OSError('stream interrupted')
+
+        dataset = tablib.Dataset(['saved'], headers=['original'])
+        with self.assertRaises(OSError):
+            dataset.load(rows(), format='csv', headers=False)
+        self.assertEqual(dataset.dict, [{'original': 'saved'}])
+
     def test_csv_format_detect(self):
         """Test CSV format detection."""
 

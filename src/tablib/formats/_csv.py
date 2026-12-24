@@ -1,9 +1,10 @@
 """ Tablib - *SV Support.
 """
 
-__lazy_modules__ = {"csv", "io"}
+__lazy_modules__ = {"copy", "csv", "io"}
 
 import csv
+from copy import copy
 from io import StringIO
 
 
@@ -38,7 +39,10 @@ class CSVFormat:
     def import_set(cls, dset, in_stream, headers=True, skip_lines=0, **kwargs):
         """Returns dataset from CSV stream."""
 
-        dset.wipe()
+        # Stage rows on a shallow copy. wipe() replaces the row list, so
+        # parsing never changes the original data or duplicates existing rows.
+        pending = copy(dset)
+        pending.wipe()
 
         kwargs.setdefault('delimiter', cls.DEFAULT_DELIMITER)
 
@@ -47,11 +51,15 @@ class CSVFormat:
             if i < skip_lines:
                 continue
             if i == skip_lines and headers:
-                dset.headers = row
+                pending.headers = row
             elif row:
-                if i > 0 and len(row) < dset.width:
-                    row += [''] * (dset.width - len(row))
-                dset.append(row)
+                if i > 0 and len(row) < pending.width:
+                    row += [''] * (pending.width - len(row))
+                pending.append(row)
+
+        dset.wipe()
+        dset.headers = pending.headers
+        dset._data = pending._data
 
     @classmethod
     def detect(cls, stream, delimiter=None):
