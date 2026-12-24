@@ -168,6 +168,12 @@ class Dataset:
         self._dynamic_columns = {}
 
         self.headers = kwargs.get('headers')
+        if self.headers:
+            # The header setter only checks the first row. zip() would silently
+            # discard any extra values in later rows during dictionary export.
+            width = len(self.headers)
+            if any(len(row) != width for row in self._data):
+                raise InvalidDimensions
 
         self.title = kwargs.get('title')
 

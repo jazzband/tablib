@@ -93,6 +93,15 @@ class TablibTestCase(BaseTestCase):
 
         self.assertRaises(tablib.InvalidDimensions, data.append, new_row)
 
+    def test_constructor_checks_all_rows_against_headers(self):
+        for rows in (
+            [('A', 1), ('B', 2, 3)],
+            [('A', 1), ('B',)],
+            [()],
+        ):
+            with self.subTest(rows=rows), self.assertRaises(tablib.InvalidDimensions):
+                tablib.Dataset(*rows, headers=['item', 'qty'])
+
     def test_set_headers_with_incorrect_dimension(self):
         """Verify headers correctly detects mismatch of number of
         headers and data.
