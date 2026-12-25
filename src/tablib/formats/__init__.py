@@ -56,7 +56,9 @@ class FormatDescriptorBase:
 
 
 class ImportExportBookDescriptor(FormatDescriptorBase):
-    def __get__(self, obj, cls, **kwargs):
+    def __get__(self, obj, cls=None, **kwargs):
+        if obj is None:
+            return self
         self.ensure_format_loaded()
         return self._format.export_book(obj, **kwargs)
 
@@ -66,7 +68,9 @@ class ImportExportBookDescriptor(FormatDescriptorBase):
 
 
 class ImportExportSetDescriptor(FormatDescriptorBase):
-    def __get__(self, obj, cls, **kwargs):
+    def __get__(self, obj, cls=None, **kwargs):
+        if obj is None:
+            return self
         self.ensure_format_loaded()
         return self._format.export_set(obj, **kwargs)
 
