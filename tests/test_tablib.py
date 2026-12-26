@@ -817,6 +817,15 @@ class HTMLTests(BaseTestCase):
             "<tbody><tr><td>&lt;script&gt;BOOM&lt;/script&gt;</td></tr></tbody></table>\n"
         )
 
+    def test_html_import_optional_end_tags(self):
+        html = (
+            '<table><thead><tr><th>Name<th>Score</thead>'
+            '<tbody><tr><td>Ada<td>8<tr><td>Lin<td>9</tbody></table>'
+        )
+        dataset = tablib.Dataset().load(html, format='html')
+        self.assertEqual(dataset.headers, ['Name', 'Score'])
+        self.assertEqual(dataset[:], [('Ada', '8'), ('Lin', '9')])
+
     def test_html_import(self):
         data.html = self.founders_html
 
