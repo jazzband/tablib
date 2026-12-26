@@ -22,6 +22,7 @@ from openpyxl.workbook import Workbook
 import tablib
 
 INVALID_TITLE_REGEX = re.compile(r'[\\*?:/\[\]]')
+MAX_COLUMN_WIDTH = 255  # Excel limits column widths to 255 characters.
 
 
 def safe_xlsx_sheet_title(s, replace="-"):
@@ -205,7 +206,7 @@ class XLSXFormat:
         if width == "adaptive":
             for row in worksheet.values:
                 for i, cell in enumerate(row):
-                    cell_width = len(str(cell))
+                    cell_width = min(len(str(cell)), MAX_COLUMN_WIDTH)
                     if len(column_widths) > i:
                         if cell_width > column_widths[i]:
                             column_widths[i] = cell_width
