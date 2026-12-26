@@ -90,6 +90,10 @@ class TablibHTMLParser(HTMLParser):
             self.table_open = True
             self.table_found = True
         elif self.table_open:
+            if tag in ('td', 'th', 'tr') and self.cell_open:
+                self.handle_endtag('td')
+            if tag == 'tr' and self.current_row:
+                self.handle_endtag('tr')
             if tag == 'thead':
                 self.thead_open = True
             elif tag in ['td', 'th']:
@@ -98,6 +102,10 @@ class TablibHTMLParser(HTMLParser):
     def handle_endtag(self, tag):
         if not self.table_open:
             return
+        if tag in ('tr', 'thead', 'tbody', 'tfoot', 'table') and self.cell_open:
+            self.handle_endtag('td')
+        if tag in ('tbody', 'tfoot', 'table') and self.current_row:
+            self.handle_endtag('tr')
         if tag == 'table':
             self.table_open = False
         elif tag == 'thead':
