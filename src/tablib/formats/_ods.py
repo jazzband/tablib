@@ -7,7 +7,7 @@ import datetime as dt
 import numbers
 from io import BytesIO
 
-from odf import number, opendocument, style, table, text
+from odf import number, opendocument, style, table, teletype, text
 
 import tablib
 
@@ -113,6 +113,8 @@ class ODSFormat:
         dset.title = sheet.getAttribute('name')
 
         def is_real_cell(cell):
+            if cell.nodeType != cell.ELEMENT_NODE:
+                return False
             return cell.hasChildNodes() or not cell.getAttribute('numbercolumnsrepeated')
 
         rows = (row for row in sheet.childNodes if row.tagName == "table:table-row")
@@ -154,6 +156,10 @@ class ODSFormat:
         if value_type == 'boolean':
             bool_value = cell.getAttribute('booleanvalue')
             return bool_value == 'true'
+        if value_type == 'string':
+            paragraphs = [node for node in cell.childNodes if node.tagName == 'text:p']
+            if paragraphs:
+                return '\n'.join(teletype.extractText(p) for p in paragraphs)
         if not cell.childNodes:
             value = getattr(cell, 'data', None)
             if value is None:
