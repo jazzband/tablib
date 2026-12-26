@@ -14,7 +14,7 @@ from pathlib import Path
 from uuid import uuid4
 
 import xlrd
-from odf import opendocument, table
+from odf import opendocument, table, text
 from openpyxl.reader.excel import load_workbook
 
 import tablib
@@ -1333,6 +1333,25 @@ class ODSTests(BaseTestCase):
         _ods = data.ods
         new_data = tablib.Dataset().load(_ods, skip_lines=2)
         self.assertEqual(new_data.headers, ['id', 'name', 'description'])
+
+    def test_ods_import_formatted_text(self):
+        source = tablib.Dataset(('Line ', 3), headers=['Order ', 'Quantity'])
+        document = opendocument.load(BytesIO(source.ods))
+        header, row = document.spreadsheet.getElementsByType(table.TableRow)
+        header.firstChild.firstChild.addElement(text.Span(text='notes'))
+        cell = row.firstChild
+        paragraph = cell.firstChild
+        paragraph.addElement(text.Span(text='one'))
+        paragraph.addElement(text.LineBreak())
+        paragraph.addText('Line two')
+        cell.addElement(text.P())
+        cell.addElement(text.P(text='Last line'))
+        stream = BytesIO()
+        document.save(stream)
+
+        sheet = tablib.Dataset().load(stream.getvalue(), 'ods')
+        self.assertEqual(sheet.headers, ['Order notes', 'Quantity'])
+        self.assertEqual(sheet[0], ('Line one\nLine two\n\nLast line', 3))
 
     def test_ods_import_set_ragged(self):
         ods_source = Path(__file__).parent / 'files' / 'ragged.ods'

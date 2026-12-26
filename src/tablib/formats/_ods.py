@@ -7,7 +7,7 @@ import datetime as dt
 import numbers
 from io import BytesIO
 
-from odf import number, opendocument, style, table, text
+from odf import number, opendocument, style, table, teletype, text
 
 import tablib
 
@@ -154,6 +154,10 @@ class ODSFormat:
         if value_type == 'boolean':
             bool_value = cell.getAttribute('booleanvalue')
             return bool_value == 'true'
+        if value_type == 'string':
+            paragraphs = [node for node in cell.childNodes if node.tagName == 'text:p']
+            if paragraphs:
+                return '\n'.join(teletype.extractText(p) for p in paragraphs)
         if not cell.childNodes:
             value = getattr(cell, 'data', None)
             if value is None:
