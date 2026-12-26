@@ -113,6 +113,8 @@ class ODSFormat:
         dset.title = sheet.getAttribute('name')
 
         def is_real_cell(cell):
+            if cell.nodeType != cell.ELEMENT_NODE:
+                return False
             return cell.hasChildNodes() or not cell.getAttribute('numbercolumnsrepeated')
 
         rows = (row for row in sheet.childNodes if row.tagName == "table:table-row")

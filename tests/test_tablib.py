@@ -1344,8 +1344,11 @@ class ODSTests(BaseTestCase):
         paragraph.addElement(text.Span(text='one'))
         paragraph.addElement(text.LineBreak())
         paragraph.addText('Line two')
+        # Indented XML can contain whitespace between paragraphs and cells.
+        cell.addText('\n  ', check_grammar=False)
         cell.addElement(text.P())
         cell.addElement(text.P(text='Last line'))
+        row.addText('\n', check_grammar=False)
         stream = BytesIO()
         document.save(stream)
 
