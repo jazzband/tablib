@@ -79,7 +79,7 @@ class ReSTFormat:
         for value, width in zip(values, widths):
             wrapper.width = width
             text = to_str(value)
-            cell = wrapper.wrap(text)
+            cell = wrapper.wrap(text) or ['']
             cells.append(cell)
         lines = zip_longest(*cells, fillvalue='')
         lines = (
@@ -191,7 +191,7 @@ class ReSTFormat:
     @classmethod
     def _use_simple_table(cls, head0, col0, width0):
         """
-        Use a simple table if the text in the first column is never wrapped
+        Use a simple table if the first column is nonempty and never wraps
 
 
         >>> from tablib.formats import registry
@@ -208,7 +208,8 @@ class ReSTFormat:
                 return False
         for cell in col0:
             cell = to_str(cell)
-            if len(cell) > width0:
+            # A blank first column continues the previous row in a simple table.
+            if not cell.strip() or len(cell) > width0:
                 return False
         return True
 
@@ -217,8 +218,8 @@ class ReSTFormat:
         """
         Returns reStructuredText table representation of dataset.
 
-        Returns a simple table if the text in the first column is never
-        wrapped, otherwise returns a grid table.
+        Returns a simple table if the first column is nonempty and never
+        wraps, otherwise returns a grid table.
 
 
         >>> from tablib import Dataset
