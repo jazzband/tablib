@@ -924,6 +924,32 @@ class RSTTests(BaseTestCase):
             "==========  =========  ===",
         )
 
+    def test_rst_preserves_empty_rows(self):
+        data = tablib.Dataset(('a', 'b'), ('', ''), ('c', 'd'))
+        self.assertEqual(
+            data.export('rst'),
+            '+---+---+\n'
+            '| a | b |\n'
+            '+---+---+\n'
+            '|   |   |\n'
+            '+---+---+\n'
+            '| c | d |\n'
+            '+---+---+'
+        )
+
+    def test_rst_empty_first_cell_starts_a_new_row(self):
+        data = tablib.Dataset(('aa', 'bb'), ('', 'dd'), ('cc', 'ee'))
+        self.assertEqual(
+            data.export('rst'),
+            '+----+----+\n'
+            '| aa | bb |\n'
+            '+----+----+\n'
+            '|    | dd |\n'
+            '+----+----+\n'
+            '| cc | ee |\n'
+            '+----+----+'
+        )
+
     def test_rst_export_empty_column_without_headers(self):
         # A column that is empty in every row gives that column a width of 0
         # when there are no headers to enforce a minimum. That used to raise
@@ -933,10 +959,11 @@ class RSTTests(BaseTestCase):
         data.append(('', 'b'))
         self.assertEqual(
             data.export('rst'),
-            '=  =\n'
-            '   a\n'
-            '   b\n'
-            '=  ='
+            '+---+---+\n'
+            '|   | a |\n'
+            '+---+---+\n'
+            '|   | b |\n'
+            '+---+---+'
         )
 
 
