@@ -205,7 +205,7 @@ class ODSFormat:
 
         for offset, (index, label) in enumerate(dataset._separators):
             # A leading separator sets the row width on import without headers.
-            _package.insert(index + offset, (label,) + (None,) * (dataset.width - 1))
+            _package.insert(index + offset, (label,) + ('',) * (dataset.width - 1))
 
         for row_number, row in enumerate(_package, start=1):
             is_header = row_number == 1 and dataset.headers

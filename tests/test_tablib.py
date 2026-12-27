@@ -1295,11 +1295,15 @@ class ODSTests(BaseTestCase):
         dataset.insert_separator(1, 'Second group')
         dataset.insert_separator(0, 'First group')
 
-        result = tablib.Dataset().load(dataset.ods, 'ods', headers=False)
-        self.assertEqual(
-            list(result),
-            [('First group', ''), ('Alice', 1), ('Second group', ''), ('Bob', 2)],
-        )
+        ods = dataset.ods
+        expected = [('First group', ''), ('Alice', 1), ('Second group', ''), ('Bob', 2)]
+        result = tablib.Dataset().load(ods, 'ods', headers=False)
+        self.assertEqual(list(result), expected)
+        if pandas is not None:
+            frame = pandas.read_excel(
+                BytesIO(ods), engine='odf', header=None, keep_default_na=False
+            )
+            self.assertEqual(list(frame.itertuples(index=False, name=None)), expected)
 
     def test_ods_export_import_boolean(self):
         data.append(('alice', True))
