@@ -42,8 +42,9 @@ class ReSTFormat:
         maximum word lengths.
         """
         if dataset.headers:
-            column_lengths = [[len(h)] for h in dataset.headers]
-            word_lens = [_max_word_len(h) for h in dataset.headers]
+            headers = [to_str(h) for h in dataset.headers]
+            column_lengths = [[len(h)] for h in headers]
+            word_lens = [_max_word_len(h) for h in headers]
         else:
             column_lengths = [[] for _ in range(dataset.width)]
             word_lens = [0 for _ in range(dataset.width)]
