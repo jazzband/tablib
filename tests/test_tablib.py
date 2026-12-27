@@ -1669,6 +1669,15 @@ class XLSXTests(BaseTestCase):
         self.assertEqual(width_before, 11)
         self.assertEqual(width_after, 11)
 
+    def test_xlsx_column_width_adaptive_excel_limit(self):
+        description = 'x' * 300
+        data = tablib.Dataset(('A12', description), headers=['ID', 'Description'])
+        sheet = load_workbook(BytesIO(data.export('xlsx'))).active
+
+        self.assertEqual(sheet.column_dimensions['A'].width, 3)
+        self.assertEqual(sheet.column_dimensions['B'].width, 255)
+        self.assertEqual(sheet['B2'].value, description)
+
     def test_xlsx_column_width_integer(self):
         """Test that column width changes to integer length"""
         width_before, width_after = self._helper_export_column_width(10)

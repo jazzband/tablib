@@ -250,10 +250,11 @@ The ``import_set()`` method also supports a ``skip_lines`` parameter that you
 can set to a number of lines that should be skipped before starting to read
 data.
 
-The ``export_set()`` method supports a ``column_width`` parameter. Depending
-on the value passed, the column width will be set accordingly. It can be
-either ``None``, an integer, or default "adaptive". If "adaptive" is passed,
-the column width will be unique and will be calculated based on values' length.
+The ``export_set()`` method uses ``column_width='adaptive'`` by default.
+Each column is as wide as its longest value, up to Excel's limit of 255
+characters. This limit applies to the column width and leaves cell values
+intact. Pass an integer to set a fixed width for all columns or ``None``
+to keep the default openpyxl column width.
 For example::
 
     data = tablib.Dataset()
