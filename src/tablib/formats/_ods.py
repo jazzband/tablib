@@ -203,9 +203,9 @@ class ODSFormat:
         """Completes given worksheet from given Dataset."""
         _package = dataset._package(dicts=False)
 
-        for i, sep in enumerate(dataset._separators):
-            _offset = i
-            _package.insert((sep[0] + _offset), (sep[1],))
+        for offset, (index, label) in enumerate(dataset._separators):
+            # A leading separator sets the row width on import without headers.
+            _package.insert(index + offset, (label,) + (None,) * (dataset.width - 1))
 
         for row_number, row in enumerate(_package, start=1):
             is_header = row_number == 1 and dataset.headers

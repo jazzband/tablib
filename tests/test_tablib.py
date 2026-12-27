@@ -1290,6 +1290,17 @@ class ODSTests(BaseTestCase):
         self.assertEqual(data.dict[0]['None'], '')
         self.assertEqual(data.dict[0]['empty'], '')
 
+    def test_ods_leading_separator_without_headers(self):
+        dataset = tablib.Dataset(['Alice', 1], ['Bob', 2])
+        dataset.insert_separator(1, 'Second group')
+        dataset.insert_separator(0, 'First group')
+
+        result = tablib.Dataset().load(dataset.ods, 'ods', headers=False)
+        self.assertEqual(
+            list(result),
+            [('First group', ''), ('Alice', 1), ('Second group', ''), ('Bob', 2)],
+        )
+
     def test_ods_export_import_boolean(self):
         data.append(('alice', True))
         data.append(('bob', False))
