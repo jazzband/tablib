@@ -61,10 +61,10 @@ class XLSXFormat:
         This is a security measure to prevent formulae from executing by default
         in exported XLSX files.
 
-        If ``column_width`` is set to "adaptive", the column width will be set to the maximum
-        width of the content in each column. If it is set to an integer, the column width will be
-        set to that integer value. If it is set to None, the column width will be set as the
-        default openpyxl.Worksheet width value.
+        With ``column_width="adaptive"``, each column is as wide as its longest value,
+        up to Excel's limit of 255 characters. This limit does not truncate cell values.
+        An integer sets a fixed width for all columns. Use ``None`` to keep the
+        default openpyxl column width.
 
         """
         wb = Workbook()
