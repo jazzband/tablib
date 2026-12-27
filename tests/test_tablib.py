@@ -372,6 +372,20 @@ class TablibTestCase(BaseTestCase):
                 data.append(['asdf', 'asdf', 'asdf'])
         self._test_export_data_in_all_formats(data)
 
+    def test_out_of_order_separators(self):
+        dataset = tablib.Dataset(['Alice'], ['Bob'], ['Carol'], headers=['Name'])
+        dataset.insert_separator(3, 'Second group')
+        dataset.insert_separator(1, 'First group')
+        dataset.insert_separator(1, 'Details')
+
+        for fmt in ('xls', 'xlsx', 'ods'):
+            with self.subTest(fmt=fmt):
+                result = tablib.Dataset().load(dataset.export(fmt), format=fmt)
+                self.assertEqual(
+                    result['Name'],
+                    ['First group', 'Details', 'Alice', 'Bob', 'Second group', 'Carol'],
+                )
+
     def test_book_export_no_exceptions(self):
         """Test that various exports don't error out."""
 
@@ -1275,6 +1289,21 @@ class ODSTests(BaseTestCase):
         self.assertEqual(data.dict[0]['date/time'], date_time)
         self.assertEqual(data.dict[0]['None'], '')
         self.assertEqual(data.dict[0]['empty'], '')
+
+    def test_ods_leading_separator_without_headers(self):
+        dataset = tablib.Dataset(['Alice', 1], ['Bob', 2])
+        dataset.insert_separator(1, 'Second group')
+        dataset.insert_separator(0, 'First group')
+
+        ods = dataset.ods
+        expected = [('First group', ''), ('Alice', 1), ('Second group', ''), ('Bob', 2)]
+        result = tablib.Dataset().load(ods, 'ods', headers=False)
+        self.assertEqual(list(result), expected)
+        if pandas is not None:
+            frame = pandas.read_excel(
+                BytesIO(ods), engine='odf', header=None, keep_default_na=False
+            )
+            self.assertEqual(list(frame.itertuples(index=False, name=None)), expected)
 
     def test_ods_export_import_boolean(self):
         data.append(('alice', True))
