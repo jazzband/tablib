@@ -1669,6 +1669,15 @@ class XLSXTests(BaseTestCase):
         self.assertEqual(width_before, 11)
         self.assertEqual(width_after, 11)
 
+    def test_xlsx_column_width_multiline(self):
+        cities = 'Rome\r\nLondon\r\nParis'
+        data = tablib.Dataset([cities, 'Lima\nTokyo'], ['Oslo', 'Berlin'], headers=['City', 'To'])
+        sheet = load_workbook(BytesIO(data.export('xlsx'))).active
+        self.assertEqual(sheet['A2'].value, cities)
+        self.assertTrue(sheet['A2'].alignment.wrap_text)
+        self.assertEqual(sheet.column_dimensions['A'].width, 6)
+        self.assertEqual(sheet.column_dimensions['B'].width, 6)
+
     def test_xlsx_column_width_integer(self):
         """Test that column width changes to integer length"""
         width_before, width_after = self._helper_export_column_width(10)
