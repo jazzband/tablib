@@ -205,7 +205,8 @@ class XLSXFormat:
         if width == "adaptive":
             for row in worksheet.values:
                 for i, cell in enumerate(row):
-                    cell_width = len(str(cell))
+                    text = str(cell)
+                    cell_width = max(map(len, text.splitlines())) if '\n' in text else len(text)
                     if len(column_widths) > i:
                         if cell_width > column_widths[i]:
                             column_widths[i] = cell_width
