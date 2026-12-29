@@ -591,6 +591,15 @@ class TablibTestCase(BaseTestCase):
         self.assertEqual(data.width, len(new_row))
         self.assertEqual(data[0], new_row)
 
+    def test_empty_list_replaces_previous_batch(self):
+        data.dict = [{'order_id': 'A123', 'qty': 7}]
+        data.dict = []
+
+        self.assertEqual(data.export('json'), '[]')
+        self.assertIsNone(data.headers)
+        data.dict = [[42]]
+        self.assertEqual(data[0], (42,))
+
     def test_subset(self):
         """Create a subset of a dataset"""
 
