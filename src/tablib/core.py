@@ -353,6 +353,9 @@ class Dataset:
         )
 
         if not pickle:
+            # An empty list replaces the previous batch, just like a non-empty list.
+            if isinstance(pickle, list):
+                self.wipe()
             return
 
         if not isinstance(pickle, list):
