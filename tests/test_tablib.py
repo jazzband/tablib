@@ -939,6 +939,23 @@ class RSTTests(BaseTestCase):
             '=  ='
         )
 
+    def test_rst_export_sparse_columns(self):
+        # All column medians are zero, but grid padding alone takes 81 characters.
+        wide = tablib.Dataset(headers=[f'Col {j + 1:02d}' for j in range(27)])
+        for i in range(4):
+            wide.append(['x' if j % 4 == i else '' for j in range(27)])
+
+        grid = wide.export('rst', max_table_width=81)
+        self.assertEqual(grid.count('x'), 27)
+        with self.subTest('dataset'):
+            self.assertEqual(wide.export('rst'), grid)
+        with self.subTest('databook'):
+            book = tablib.Databook([self.founders, wide])
+            self.assertEqual(
+                book.export('rst'),
+                self.founders.export('rst', force_grid=True) + '\n\n' + grid,
+            )
+
 
 class CSVTests(BaseTestCase):
     def test_csv_format_detect(self):
