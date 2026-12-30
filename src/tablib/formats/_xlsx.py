@@ -12,6 +12,7 @@ __lazy_modules__ = {
 }
 
 import re
+from contextlib import closing
 from io import BytesIO
 
 from openpyxl.reader.excel import ExcelReader, load_workbook
@@ -131,8 +132,8 @@ class XLSXFormat:
         dset.wipe()
 
         xls_book = load_workbook(in_stream, read_only=read_only, data_only=True)
-        sheet = xls_book.active
-        cls.import_sheet(dset, sheet, headers, skip_lines)
+        with closing(xls_book):
+            cls.import_sheet(dset, xls_book.active, headers, skip_lines)
 
     @classmethod
     def import_book(cls, dbook, in_stream, headers=True, read_only=True):
@@ -141,11 +142,11 @@ class XLSXFormat:
         dbook.wipe()
 
         xls_book = load_workbook(in_stream, read_only=read_only, data_only=True)
-
-        for sheet in xls_book.worksheets:
-            dset = tablib.Dataset()
-            cls.import_sheet(dset, sheet, headers)
-            dbook.add_sheet(dset)
+        with closing(xls_book):
+            for sheet in xls_book.worksheets:
+                dset = tablib.Dataset()
+                cls.import_sheet(dset, sheet, headers)
+                dbook.add_sheet(dset)
 
     @classmethod
     def dset_sheet(cls, dataset, ws, freeze_panes=True, escape=False):

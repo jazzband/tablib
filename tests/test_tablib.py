@@ -11,11 +11,13 @@ import unittest
 from decimal import Decimal
 from io import BytesIO, StringIO
 from pathlib import Path
+from unittest.mock import patch
 from uuid import uuid4
 
 import xlrd
 from odf import opendocument, table
 from openpyxl.reader.excel import load_workbook
+from openpyxl.workbook import Workbook
 
 import tablib
 from tablib.core import Row, detect_format
@@ -1470,6 +1472,32 @@ class XLSTests(BaseTestCase):
 
 
 class XLSXTests(BaseTestCase):
+    def test_import_closes_workbook_but_not_stream(self):
+        content = self.founders.export('xlsx')
+        for cls in (tablib.Dataset, tablib.Databook):
+            with self.subTest(cls=cls), BytesIO(content) as stream:
+                with patch.object(
+                    Workbook, 'close', autospec=True, side_effect=Workbook.close
+                ) as close:
+                    cls().load(stream, 'xlsx')
+                close.assert_called_once()
+                self.assertFalse(stream.closed)
+
+    def test_import_closes_workbook_on_sheet_error(self):
+        content = self.founders.export('xlsx')
+        for cls in (tablib.Dataset, tablib.Databook):
+            with self.subTest(cls=cls), BytesIO(content) as stream:
+                with (
+                    patch.object(
+                        Workbook, 'close', autospec=True, side_effect=Workbook.close
+                    ) as close,
+                    patch('tablib.formats._xlsx.XLSXFormat.import_sheet', side_effect=ValueError),
+                    self.assertRaises(ValueError),
+                ):
+                    cls().load(stream, 'xlsx')
+                close.assert_called_once()
+                self.assertFalse(stream.closed)
+
     def _get_width(self, data, input_arg):
         xlsx_content = data.export('xlsx', column_width=input_arg)
         wb = load_workbook(filename=BytesIO(xlsx_content))
