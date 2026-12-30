@@ -98,7 +98,7 @@ class ReSTFormat:
         str_lens, word_lens = cls._get_column_string_lengths(dataset)
         median_lens = [int(median(lens)) for lens in str_lens]
         total = sum(median_lens)
-        if total > max_table_width - (pad_len * len(median_lens)):
+        if total and total > max_table_width - (pad_len * len(median_lens)):
             column_widths = (max_table_width * lens // total for lens in median_lens)
         else:
             column_widths = (lens for lens in median_lens)
