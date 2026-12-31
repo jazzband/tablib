@@ -1276,6 +1276,29 @@ class ODSTests(BaseTestCase):
         self.assertEqual(data.dict[0]['None'], '')
         self.assertEqual(data.dict[0]['empty'], '')
 
+    def test_ods_import_time_durations(self):
+        ods_book = opendocument.OpenDocumentSpreadsheet()
+        sheet = table.Table(name='Times')
+        ods_book.spreadsheet.addElement(sheet)
+        row = table.TableRow()
+        sheet.addElement(row)
+        for value in ('PT9H', 'PT90M', 'PT1.25S', 'PT14H30M9.004S', '03:40:50'):
+            row.addElement(table.TableCell(valuetype='time', timevalue=value))
+        stream = BytesIO()
+        ods_book.save(stream)
+
+        dataset = tablib.Dataset().load(stream.getvalue(), 'ods', headers=False)
+        self.assertEqual(dataset[0], (
+            dt.time(9), dt.time(1, 30), dt.time(0, 0, 1, 250000),
+            dt.time(14, 30, 9, 4000), dt.time(3, 40, 50),
+        ))
+
+    def test_ods_time_round_trip_with_microseconds(self):
+        value = dt.time(14, 30, 9, 125004)
+        dataset = tablib.Dataset((value,), headers=['clock'])
+        restored = tablib.Dataset().load(dataset.ods, 'ods')
+        self.assertEqual(restored[0][0], value)
+
     def test_ods_export_import_boolean(self):
         data.append(('alice', True))
         data.append(('bob', False))

@@ -1,10 +1,11 @@
 """ Tablib - ODF Support.
 """
 
-__lazy_modules__ = {"datetime", "io", "numbers"}
+__lazy_modules__ = {"datetime", "io", "numbers", "re"}
 
 import datetime as dt
 import numbers
+import re
 from io import BytesIO
 
 from odf import number, opendocument, style, table, text
@@ -146,11 +147,18 @@ class ODSFormat:
                 return convert_date(date_value)
         if value_type == 'time':
             time_value = cell.getAttribute('timevalue')
-            try:
-                return dt.datetime.strptime(time_value, "PT%HH%MM%SS").time()
-            except ValueError:
+            # ODS stores clock times as durations. Zero units may be omitted.
+            match = re.fullmatch(
+                r'PT(?=\d)(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)(?:\.(\d+))?S)?', time_value
+            )
+            if not match:
                 # backwards compatibility for times exported with older tablib versions
                 return dt.datetime.strptime(time_value, "%H:%M:%S").time()
+            hours, minutes, seconds, fraction = match.groups('0')
+            microseconds = int(fraction[:6].ljust(6, '0'))
+            minutes, seconds = divmod(int(minutes) * 60 + int(seconds), 60)
+            hours, minutes = divmod(int(hours) * 60 + minutes, 60)
+            return dt.time(hours, minutes, seconds, microseconds)
         if value_type == 'boolean':
             bool_value = cell.getAttribute('booleanvalue')
             return bool_value == 'true'
@@ -232,12 +240,13 @@ class ODSFormat:
                     cell = table.TableCell(valuetype="date", datevalue=date_value, stylename=ds)
                     cell.addElement(text.P(text=date_value))
                 elif isinstance(col, dt.time):
+                    fraction = '.%f' if col.microsecond else ''
                     cell = table.TableCell(
                         valuetype="time",
-                        timevalue=col.strftime('PT%HH%MM%SS'),
+                        timevalue=col.strftime(f'PT%HH%MM%S{fraction}S'),
                         stylename=ts,
                     )
-                    cell.addElement(text.P(text=col.strftime('%H:%M:%S')))
+                    cell.addElement(text.P(text=col.strftime(f'%H:%M:%S{fraction}')))
                 elif col is None:
                     cell = table.TableCell(valuetype="void")
                 else:
