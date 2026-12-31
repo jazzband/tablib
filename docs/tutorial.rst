@@ -401,14 +401,14 @@ it's often useful to create a blank row containing information on the upcoming d
     with open('grades.xls', 'wb') as f:
         f.write(tests.export('xls'))
 
-The resulting **tests.xls** will have the following layout:
+The resulting **grades.xls** will have the following layout:
 
 
     Daniel's Scores:
         * '11/24/09', 'Math 101 Mid-term Exam', 56.
         * '05/24/10', 'Math 101 Final Exam', 62.
 
-    Suzie's Scores:
+    Susie's Scores:
         * '11/24/09', 'Math 101 Mid-term Exam', 56.
         * '05/24/10', 'Math 101 Final Exam', 62.
 
@@ -416,7 +416,7 @@ The resulting **tests.xls** will have the following layout:
 
 .. admonition:: Format Support
 
-    At this time, only :class:`Excel <Dataset.xls>` output supports separators.
+    XLS and XLSX exports support separators.
 
 ----
 
