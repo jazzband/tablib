@@ -18,6 +18,10 @@ from tablib import Dataset
          None, [('Alice', '20')]),
         ('<tr><th scope="row">Alice</th></tr>',
          None, [('Alice',)]),
+        (('<tr><th role="rowheader">Alice</th></tr>'
+          '<tr><th role="rowheader">Bob</th></tr>'),
+         None, [('Alice',), ('Bob',)]),
+        ('<tr><th role="columnheader">Name</th></tr>', ['Name'], []),
         ('<tr><td>Alice</td></tr><tr><th>Bob</th></tr>',
          None, [('Alice',), ('Bob',)]),
         ('<tr><th scope="col">Name</th></tr>', ['Name'], []),

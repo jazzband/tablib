@@ -95,8 +95,10 @@ class TablibHTMLParser(HTMLParser):
                 self.thead_open = True
             elif tag in ['td', 'th']:
                 self.cell_open = True
-                scope = (dict(attrs).get('scope') or '').lower()
-                if tag == 'td' or scope in ('row', 'rowgroup'):
+                cell_attrs = dict(attrs)
+                scope = (cell_attrs.get('scope') or '').lower()
+                role = (cell_attrs.get('role') or '').strip().lower()
+                if tag == 'td' or scope in ('row', 'rowgroup') or role == 'rowheader':
                     self.row_is_column_header = False
 
     def handle_endtag(self, tag):
