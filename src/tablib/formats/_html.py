@@ -80,6 +80,7 @@ class TablibHTMLParser(HTMLParser):
         self.cell_open = False
         self.headers = []
         self.current_row = []
+        self.row_is_column_header = True
         self.current_data = ''
 
     def handle_starttag(self, tag, attrs):
@@ -94,6 +95,11 @@ class TablibHTMLParser(HTMLParser):
                 self.thead_open = True
             elif tag in ['td', 'th']:
                 self.cell_open = True
+                cell_attrs = dict(attrs)
+                scope = (cell_attrs.get('scope') or '').lower()
+                role = (cell_attrs.get('role') or '').strip().lower()
+                if tag == 'td' or scope in ('row', 'rowgroup') or role == 'rowheader':
+                    self.row_is_column_header = False
 
     def handle_endtag(self, tag):
         if not self.table_open:
@@ -103,9 +109,18 @@ class TablibHTMLParser(HTMLParser):
         elif tag == 'thead':
             self.thead_open = False
             self.dset.headers = self.headers
-        elif tag == 'tr' and self.current_row:
-            self.dset.append(self.current_row)
-            self.current_row = []
+        elif tag == 'tr':
+            if self.current_row:
+                if (
+                    self.row_is_column_header
+                    and self.dset.headers is None
+                    and not self.dset.height
+                ):
+                    self.dset.headers = self.current_row
+                else:
+                    self.dset.append(self.current_row)
+                self.current_row = []
+            self.row_is_column_header = True
         elif tag in ['td', 'th']:
             if self.thead_open:
                 self.headers.append(self.current_data)
