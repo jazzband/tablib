@@ -35,8 +35,9 @@ class SQLFormat:
                 pass
             return 'NULL'
         if isinstance(value, datetime.datetime):
-            # ANSI SQL timestamp literal
-            return f"TIMESTAMP '{value.isoformat(sep=' ')}'"
+            # A plain TIMESTAMP literal can discard an explicit UTC offset.
+            kind = 'TIMESTAMP WITH TIME ZONE' if value.utcoffset() is not None else 'TIMESTAMP'
+            return f"{kind} '{value.isoformat(sep=' ')}'"
         if isinstance(value, datetime.date):
             # ANSI SQL date literal
             return f"DATE '{value.isoformat()}'"
