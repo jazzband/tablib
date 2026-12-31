@@ -2094,7 +2094,7 @@ class SQLFormatTests(unittest.TestCase):
     def test_sql_aware_timestamps(self):
         offset = dt.timezone(dt.timedelta(hours=5, minutes=30))
         instant = dt.datetime(2024, 1, 2, 3, 4, 5, tzinfo=offset)
-        ds = tablib.Dataset([instant, instant.astimezone(dt.timezone.utc)], title='events')
+        ds = tablib.Dataset([instant, instant.astimezone(dt.UTC)], title='events')
         self.assertEqual(
             ds.export('sql'),
             "INSERT INTO events VALUES (TIMESTAMP WITH TIME ZONE '2024-01-02 03:04:05+05:30', "
