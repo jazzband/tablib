@@ -2091,6 +2091,16 @@ class SQLFormatTests(unittest.TestCase):
         )
         self.assertEqual(sql, expected)
 
+    def test_sql_aware_timestamps(self):
+        offset = dt.timezone(dt.timedelta(hours=5, minutes=30))
+        instant = dt.datetime(2024, 1, 2, 3, 4, 5, tzinfo=offset)
+        ds = tablib.Dataset([instant, instant.astimezone(dt.UTC)], title='events')
+        self.assertEqual(
+            ds.export('sql'),
+            "INSERT INTO events VALUES (TIMESTAMP WITH TIME ZONE '2024-01-02 03:04:05+05:30', "
+            "TIMESTAMP WITH TIME ZONE '2024-01-01 21:34:05+00:00');\n"
+        )
+
     def test_sql_regular_literals(self):
         # Test int, quoted string, decimal, bool, NULL, and multiline string
         ds = tablib.Dataset(title='t')
