@@ -30,9 +30,15 @@ class DBFFormat:
 
         # create the appropriate fields based on the contents of the first row
         first_row = dataset[0]
-        for fieldname, field_value in zip(dataset.headers, first_row):
+        for index, (fieldname, field_value) in enumerate(zip(dataset.headers, first_row)):
             if type(field_value) in [int, float]:
-                new_dbf.add_field(fieldname, 'N', 10, 8)
+                # dbfpy clips the formatted value at the field width. Size for
+                # significant digits in later rows too, up to the DBF limit.
+                width = max(
+                    len(f'{value:.8f}'.rstrip('0').rstrip('.'))
+                    for value in dataset.get_col(index) if type(value) in (int, float)
+                )
+                new_dbf.add_field(fieldname, 'N', min(20, max(10, width)), 8)
             else:
                 new_dbf.add_field(fieldname, 'C', 80)
 

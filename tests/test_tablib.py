@@ -1929,6 +1929,17 @@ class DBFTests(BaseTestCase):
                     )
                 index += 1
 
+    def test_dbf_numeric_width_preserves_fractional_digits(self):
+        amounts = [2, 12345678.95, -1234567.89, 123.45678901]
+        records = tablib.Dataset(
+            *[(value, 'OK') for value in amounts], headers=['AMOUNT', 'STATUS']
+        )
+
+        loaded = tablib.Dataset().load(records.dbf, format='dbf')
+
+        self.assertEqual(loaded['AMOUNT'], amounts)
+        self.assertEqual(loaded['STATUS'], ['OK'] * len(amounts))
+
     def test_dbf_export_set(self):
         """Test DBF import."""
         data.append(self.john)
