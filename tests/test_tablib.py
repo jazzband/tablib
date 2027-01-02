@@ -1246,6 +1246,19 @@ class ODSTests(BaseTestCase):
         'secondslong0': '%S',
     }
 
+    def test_non_spreadsheet_opendocument(self):
+        for document in (opendocument.OpenDocumentText(), opendocument.OpenDocumentPresentation()):
+            with self.subTest(mimetype=document.mimetype):
+                stream = BytesIO()
+                document.save(stream)
+                content = stream.getvalue()
+                self.assertIsNone(detect_format(content))
+
+                dataset = tablib.Dataset(['keep'])
+                with self.assertRaises(UnsupportedFormat):
+                    dataset.load(content)
+                self.assertEqual(dataset[0], ('keep',))
+
     def test_ods_export_import_set(self):
         date = dt.date(2019, 10, 4)
         date_time = dt.datetime(2019, 10, 4, 12, 30, 8)

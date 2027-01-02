@@ -251,7 +251,7 @@ class ODSFormat:
             # load expects a file-like object.
             stream = BytesIO(stream)
         try:
-            opendocument.load(stream)
-            return True
+            document = opendocument.load(stream)
+            return getattr(document, "spreadsheet", None) is not None
         except Exception:
             return False
